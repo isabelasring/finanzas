@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gasticos - Gestión de Finanzas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">G</div>
+                <span>Gasticos</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="configuracion">
+                    <i class="fas fa-cog"></i>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+            <div class="user-info">
+                <div class="user-name" id="user-name-display">Usuario</div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="welcome-message">Bienvenido/a!</h1>
+                    <p>Es el mejor momento para gestionar tus finanzas</p>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card" onclick="filterByCategory('todas')" style="cursor: pointer;">
+                        <div class="card-header">
+                            <h3>Salario Mensual</h3>
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="card-value" id="salario-display">$0</div>
+                    </div>
+                    <div class="card" onclick="filterByCategory('necesidades')" style="cursor: pointer;">
+                        <div class="card-header">
+                            <h3>Necesidades (50%)</h3>
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="card-value" id="necesidades-display">$0</div>
+                    </div>
+                    <div class="card" onclick="filterByCategory('ocio')" style="cursor: pointer;">
+                        <div class="card-header">
+                            <h3>Ocio (30%)</h3>
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <div class="card-value" id="ocio-display">$0</div>
+                    </div>
+                    <div class="card" onclick="filterByCategory('ahorro')" style="cursor: pointer;">
+                        <div class="card-header">
+                            <h3>Ahorro (20%)</h3>
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="card-value" id="ahorro-display">$0</div>
+                    </div>
+                </div>
+
+                <!-- Dinero Disponible -->
+                <div class="available-money-section">
+                    <div class="section-card highlight-card">
+                        <div class="available-money-content">
+                            <div class="available-money-info">
+                                <h2>Dinero Disponible</h2>
+                                <p class="available-money-subtitle">Saldo restante después de tus gastos</p>
+                            </div>
+                            <div class="available-money-amount" id="dinero-disponible-display">
+                                $0
+                            </div>
+                        </div>
+                        <div class="available-money-breakdown">
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Salario Mensual:</span>
+                                <span class="breakdown-value" id="breakdown-salario">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Total Gastado:</span>
+                                <span class="breakdown-value breakdown-negative" id="breakdown-gastado">$0</span>
+                            </div>
+                            <div class="breakdown-divider"></div>
+                            <div class="breakdown-item breakdown-total">
+                                <span class="breakdown-label">Disponible:</span>
+                                <span class="breakdown-value" id="breakdown-disponible">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Overview -->
+                <div class="budget-section">
+                    <div class="section-card">
+                        <h2>Resumen de Presupuesto</h2>
+                        <div class="budget-items">
+                            <div class="budget-item">
+                                <div class="budget-label">
+                                    <span>Necesidades</span>
+                                    <span class="budget-percentage" id="necesidades-percent">0% gastado</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="necesidades-progress" style="width: 0%; background: #8B5CF6;"></div>
+                                </div>
+                                <div class="budget-amount" id="necesidades-amount">$0 / $0</div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="budget-label">
+                                    <span>Ocio</span>
+                                    <span class="budget-percentage" id="ocio-percent">0% gastado</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="ocio-progress" style="width: 0%; background: #EC4899;"></div>
+                                </div>
+                                <div class="budget-amount" id="ocio-amount">$0 / $0</div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="budget-label">
+                                    <span>Ahorro</span>
+                                    <span class="budget-percentage" id="ahorro-percent">0% gastado</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="ahorro-progress" style="width: 0%; background: #10B981;"></div>
+                                </div>
+                                <div class="budget-amount" id="ahorro-amount">$0 / $0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Button - Always Visible -->
+                <div class="add-expense-section">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2>Gestionar Gastos</h2>
+                            <button class="btn-primary" onclick="showPage('gastos')">
+                                <i class="fas fa-plus"></i> Agregar Gasto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Expenses -->
+                <div class="expenses-section" id="expenses-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2 id="expenses-section-title">Historial de Gastos</h2>
+                            <button class="btn-secondary" id="clear-category-filter" onclick="clearCategoryFilter()" style="display: none;">
+                                <i class="fas fa-times"></i> Ver Todos
+                            </button>
+                        </div>
+                        <div class="category-summary" id="category-summary" style="display: none;">
+                            <div class="summary-info">
+                                <span id="category-total-label">Total gastado:</span>
+                                <span id="category-total-amount" class="total-amount">$0</span>
+                            </div>
+                        </div>
+                        <div class="filters-section">
+                            <div class="filter-group">
+                                <label for="filter-categoria">Filtrar por categoría:</label>
+                                <select id="filter-categoria" class="filter-select">
+                                    <option value="todas">Todas</option>
+                                    <option value="necesidades">Necesidades</option>
+                                    <option value="ocio">Ocio</option>
+                                    <option value="ahorro">Ahorro</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-mes">Filtrar por mes:</label>
+                                <input type="month" id="filter-mes" class="filter-select">
+                            </div>
+                            <button class="btn-secondary" onclick="clearFilters()">
+                                <i class="fas fa-times"></i> Limpiar Filtros
+                            </button>
+                        </div>
+                        <div class="expenses-table-container">
+                            <table class="expenses-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Concepto</th>
+                                        <th>Pago</th>
+                                        <th>Categoría</th>
+                                        <th>Observaciones</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expenses-list">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">No hay gastos registrados</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="expenses-total">
+                            <strong>Total Gastos: <span id="total-gastos">$0</span></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gastos Page -->
+            <div id="gastos-page" class="page">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Gestionar Gastos</h2>
+                        <button class="btn-secondary" onclick="showPage('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>
+                    </div>
+                    <form id="gasto-form" class="gasto-form">
+                        <div class="form-group">
+                            <label for="concepto">Concepto</label>
+                            <input type="text" id="concepto" name="concepto" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pago">Pago</label>
+                            <input type="number" id="pago" name="pago" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mes">Mes del Gasto</label>
+                            <input type="month" id="mes" name="mes" required>
+                            <small>Selecciona el mes y año del gasto</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select id="categoria" name="categoria" required>
+                                <option value="necesidades">Necesidades</option>
+                                <option value="ocio">Ocio</option>
+                                <option value="ahorro">Ahorro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="observaciones">Observaciones</label>
+                            <textarea id="observaciones" name="observaciones" rows="3"></textarea>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="pagado" name="pagado">
+                                <span>Pagado</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Guardar Gasto
+                        </button>
+                    </form>
+                    <div class="all-expenses-list" id="all-expenses-list">
+                        <!-- Lista completa de gastos -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración Page -->
+            <div id="configuracion-page" class="page">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Configuración</h2>
+                        <button class="btn-secondary" onclick="showPage('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>
+                    </div>
+                    <form id="config-form" class="config-form">
+                        <div class="form-group">
+                            <label for="salario-mensual">Salario Mensual</label>
+                            <input type="number" id="salario-mensual" name="salario-mensual" step="0.01" required>
+                            <small>Ingresa tu salario mensual total</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Distribución de Presupuesto (%)</label>
+                            <div class="percentage-inputs">
+                                <div class="percentage-input">
+                                    <label for="necesidades-pct">Necesidades</label>
+                                    <input type="number" id="necesidades-pct" name="necesidades-pct" min="0" max="100" step="1" required>
+                                    <span>%</span>
+                                </div>
+                                <div class="percentage-input">
+                                    <label for="ocio-pct">Ocio</label>
+                                    <input type="number" id="ocio-pct" name="ocio-pct" min="0" max="100" step="1" required>
+                                    <span>%</span>
+                                </div>
+                                <div class="percentage-input">
+                                    <label for="ahorro-pct">Ahorro</label>
+                                    <input type="number" id="ahorro-pct" name="ahorro-pct" min="0" max="100" step="1" required>
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <small id="percentage-warning" class="warning"></small>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Guardar Configuración
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div id="auth-modal" class="auth-modal active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <div class="logo-icon">G</div>
+                    <span>Gasticos</span>
+                </div>
+                <p>Gestiona tus finanzas de forma inteligente</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Iniciar Sesión</button>
+                <button class="auth-tab" data-tab="register">Registrarse</button>
+            </div>
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-celular">Número de Celular</label>
+                    <input type="tel" id="login-celular" placeholder="Ej: 3001234567" required>
+                    <small>Ingresa tu número de celular (10 dígitos mínimo)</small>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-nombre">Nombre</label>
+                    <input type="text" id="register-nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-celular">Número de Celular</label>
+                    <input type="tel" id="register-celular" placeholder="Ej: 3001234567" required>
+                    <small>Ingresa tu número de celular (10 dígitos mínimo)</small>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Contraseña</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Registrarse
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
